@@ -159,7 +159,7 @@ function start() {
   const screens = [];
   const screen = (id, h) => {
     const v = Object.assign(document.createElement('video'), { src: `media/${id}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none' }), tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(h * RATIO[id], h), panelMat(still(id), RATIO[id], 0)); m.userData = { id, v, at: -9 }; v.addEventListener('loadedmetadata', () => { v.currentTime = BEST[id] ?? 0; }, { once: true }); v.addEventListener('playing', () => { m.material.uniforms.t.value = tex; }); screens.push(m); return m;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(h * RATIO[id], h), panelMat(still(id), RATIO[id], 0)); m.userData = { id, v, at: -9, still: m.material.uniforms.t.value }; v.addEventListener('loadedmetadata', () => { v.currentTime = BEST[id] ?? 0; }); v.addEventListener('playing', () => { m.material.uniforms.t.value = tex; }); screens.push(m); return m;
   };
 
   /* the four stones, each cut into pieces with something hidden inside */
@@ -347,9 +347,12 @@ function start() {
   addEventListener('click', e => { const o = pick(e); if (!o) return; const d = o.userData; if (d.toy) worlds.find(w => w.hit === o).poke(); else if (d.id === 'reel') work.showModal(); else d.id ? play(d.id) : go(d.i); });
 
   /* the All in one film: a second 3D stage on top of this one. It loads when you stop somewhere near, plays when you arrive and waits when you leave. */
-  const show = $('#allinone'), oneV = '?v=11'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
+  const show = $('#allinone'), oneV = '?v=12'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
   const room = (W, H) => W < 760 ? 150 : W < H ? 140 : 84; // space for the timeline
-  $('.watch').addEventListener('click', () => { if (one) one.seek(0); }); // the button on the first page always shows it from the start
+  // get the film's light files ready while people read the first page
+  let early = false; const fetchEarly = () => { if (early || asked) return; early = true; ['me.json', 'mesh.json', 'body.jpg', 'body-n.jpg', 'head.jpg', 'head-n.jpg'].forEach(f => fetch('all-in-one/me/small/' + f + '?v=2').then(r => r.blob()).catch(() => {})); };
+  if (!navigator.connection?.saveData) setTimeout(fetchEarly, 3500); $('.watch').addEventListener('pointerenter', fetchEarly);
+  $('.watch').addEventListener('click', () => { fetchEarly(); if (one) one.seek(0); }); // the button on the first page always shows it from the start
   const filmStop = (p, now) => {
     if (!asked && p > 10.5 && speed < .02) { asked = true; import('./all-in-one/body.js').then(b => b.prepare()).then(() => import('./all-in-one/one.js' + oneV)).then(m => { const o = m.allInOne(show, { auto: false, room }); return o ? o.ready.then(() => { one = o; }) : 0; }).catch(e => console.warn('film did not load', e)).then(() => show.classList.add('ready')); }
     const k = smooth(.42, .22, Math.abs(p - FILM)); if (k !== cover) { cover = k; show.style.opacity = k; show.style.visibility = k ? 'visible' : 'hidden'; show.classList.toggle('o-on', k === 1); }
@@ -415,7 +418,7 @@ function start() {
     pathU.uP.value = k; pathU.uT.value = dustU.uT.value = backU.uT.value = T; backU.uK.value = .26 + .3 * smooth(0, .8, p) - .5 * space + rush * .25; bloom.strength = .5 + rush * .3;
 
     screens.forEach(m => { const d = m.userData, g = Math.abs(p - d.at), u = m.material.uniforms; u.a.value = smooth(.45, .12, g); m.visible = g < .45; u.o.value = hover === m ? 1 : 0;
-      if (g < .55 && !player.open && !work.open && !calm) { if (d.v.paused) d.v.play().catch(() => {}); } else if (!d.v.paused) d.v.pause(); });
+      if (g < .55 && !player.open && !work.open && !calm) { if (d.v.paused && (speed < .3 || d.v.readyState > 2)) d.v.play().catch(() => {}); } else { if (!d.v.paused) d.v.pause(); if (asked && !one && g > .6 && d.v.networkState === 2) { d.v.load(); u.t.value = d.still; } } }); // videos you only pass do not load, and the film comes first
 
     panels.forEach((el, n) => { if (!el) return; const d = p - n, a = smooth(.34, .1, Math.abs(d)); el.classList.toggle('on', a > .02); el.style.opacity = a; el.style.transform = `translateY(${d * -90}px)`; });
     const la = smooth(.3, .04, p); box.style.display = la > .01 ? '' : 'none';

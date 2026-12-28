@@ -9,7 +9,7 @@ import { ShaderPass } from '../lib/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from '../lib/addons/environments/RoomEnvironment.js';
 import { makeBody, solve, BONES } from './body.js';
 import { makeJobs, mixPose, STAND, LEAP, FIT, COLORS, NAMES } from './jobs.js?v=4';
-import { makeMe } from './me.js?v=5';
+import { makeMe } from './me.js?v=6';
 import { makeSound } from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
@@ -193,6 +193,6 @@ export function allInOne(root, { auto = true, room = null } = {}) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) snd.hush(); });
   addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1)); new IntersectionObserver(x => { seen = x[0].isIntersecting; last = performance.now(); }).observe(root);
   resize(); const api = { play, pause, seek, hush: () => snd.hush(), do: doJob, get t() { return t; }, get ms() { return slow; }, get ratio() { return ratio; }, _: { ren, scene, cam, mcam, mirror, comp, bloom, film, people, floor, geo, snd, get me() { return me; } }, plan: PLAN };
-  api.ready = Promise.all([document.fonts.ready, makeMe(scene, all, stageU.uTime, W < 760).then(m => { me = m; }, e => console.warn('character did not load', e))]).then(() => { people.forEach(p => { p.sh.visible = p.body.visible = true; }); ren.setRenderTarget(mirror); return ren.compileAsync(scene, cam).finally(() => ren.setRenderTarget(null)); }).then(async () => { const rest = () => new Promise(r => setTimeout(r, 60)); await rest(); seek(BOOM + 1.1); await rest(); seek(BOOM + 1.8); await rest(); seek(calm ? LIVE - .3 : 0); if (auto && !calm) play(); });
+  api.ready = Promise.all([document.fonts.ready, makeMe(scene, all, stageU.uTime, true).then(m => { me = m; }, e => console.warn('character did not load', e))]).then(() => { people.forEach(p => { p.sh.visible = p.body.visible = true; }); ren.setRenderTarget(mirror); return ren.compileAsync(scene, cam).finally(() => ren.setRenderTarget(null)); }).then(async () => { const rest = () => new Promise(r => setTimeout(r, 60)); await rest(); seek(BOOM + 1.1); await rest(); seek(BOOM + 1.8); await rest(); seek(calm ? LIVE - .3 : 0); if (auto && !calm) play(); if (me && W >= 760) me.sharpen(ren, () => new Promise(r => setTimeout(r, 90))).then(() => { api.sharp = true; }, e => console.warn('full detail did not load', e)); });
   return api;
 }
