@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Praveen Kumar, all in one</title>
+<meta name="theme-color" content="#05060b">
+<style>@font-face{font-family:Outfit;font-weight:400;src:url(../fonts/Outfit-Regular.ttf);font-display:swap}
+@font-face{font-family:Outfit;font-weight:500;src:url(../fonts/Outfit-Medium.ttf);font-display:swap}
+@font-face{font-family:Outfit;font-weight:600;src:url(../fonts/Outfit-SemiBold.ttf);font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:#05060b}
+</style>
+<link rel="stylesheet" href="one.css?v=11">
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+</head>
+<body>
+<section class="one" id="one" aria-label="One person who does five jobs">
+  <canvas aria-hidden="true"></canvas>
+  <div class="o-say" aria-hidden="true"></div>
+  <h1 class="o-name"><span>Praveen</span> <span>Kumar</span></h1>
+  <nav class="o-jobs" aria-label="What Praveen does. Pick one to see it."></nav>
+  <div class="o-top"><button class="again" type="button">Play again</button><button class="snd" type="button" aria-pressed="false">Play with sound</button></div>
+  <p class="o-credit">3D parts made with Meshy, CC BY 4.0</p>
+</section>
+<script type="module">import { allInOne } from './one.js?v=11'; window.__one = allInOne(document.getElementById('one'));</script>
+</body>
+</html>
