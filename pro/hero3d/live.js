@@ -1,7 +1,7 @@
 // Praveen in 3D on the first screen: the same pose, camera and light as img/jump.webp, so the change from picture to 3D is not seen.
 import * as THREE from 'three';
 import { RoomEnvironment } from './RoomEnvironment.js';
-import { makeHero } from './me.js?v=1';
+import { makeHero } from './me.js?v=2';
 import { BONES } from './body.js';
 const LEAP = (y, w = 0) => ({ hips: [.03, y, 0], hipsR: [-.1, .08, -.05], chestR: [-.04, .06, -.09], headR: [.06, .22, -.13], lh: [.63, 1.66 + y + w, .14], rh: [-.55, 1.78 + y - w, .14], lp: [.2, -1, -.35], rp: [-.3, -1, -.35], rf: [-.6, .47 + y - w, .42], lf: [.05, .43 + y + w, .12], rfR: [-.85, -.35, .12], lfR: [.3, .12, -.1], kn: [1.25, -.1] });
 const WIDE = [{ y: [.62, .8, .05], n: [-.1, .1, 1] }, { y: [-.55, .85, .05], n: [.1, .05, 1] }];

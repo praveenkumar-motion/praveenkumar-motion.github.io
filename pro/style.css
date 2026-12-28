@@ -33,7 +33,7 @@ h2{font-size:clamp(64px,11.4vw,184px);text-wrap:balance}
 header{position:fixed;inset:0 0 auto;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);transition:transform .5s var(--out)}
 header.away:not(:focus-within){transform:translateY(-110%)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;font-size:19px;padding:5px 20px 5px 5px;border-radius:99px;background:var(--ink)}
-.brand img{width:44px;height:44px;border-radius:50%;background:var(--script);object-fit:cover;object-position:50% 30%}
+.brand img{width:52px;height:52px;border-radius:50%;background:var(--script);object-fit:cover;object-position:50% 30%}
 .acts{display:flex;gap:8px;align-items:center;padding:5px;border-radius:99px;background:var(--ink)}
 .burger{width:46px;height:46px;display:grid;place-content:center;gap:7px;border-radius:50%}
 .burger i{width:24px;height:3px;border-radius:2px;background:currentColor;transition:transform .4s var(--out)}
