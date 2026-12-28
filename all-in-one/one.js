@@ -9,7 +9,7 @@ import { ShaderPass } from '../lib/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from '../lib/addons/environments/RoomEnvironment.js';
 import { makeBody, solve, BONES } from './body.js';
 import { makeJobs, mixPose, STAND, LEAP, FIT, COLORS, NAMES } from './jobs.js?v=4';
-import { makeMe } from './me.js?v=6';
+import { makeMe } from './me.js?v=7';
 import { makeSound } from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;

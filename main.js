@@ -347,7 +347,7 @@ function start() {
   addEventListener('click', e => { const o = pick(e); if (!o) return; const d = o.userData; if (d.toy) worlds.find(w => w.hit === o).poke(); else if (d.id === 'reel') work.showModal(); else d.id ? play(d.id) : go(d.i); });
 
   /* the All in one film: a second 3D stage on top of this one. It loads when you stop somewhere near, plays when you arrive and waits when you leave. */
-  const show = $('#allinone'), oneV = '?v=12'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
+  const show = $('#allinone'), oneV = '?v=13'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
   const room = (W, H) => W < 760 ? 150 : W < H ? 140 : 84; // space for the timeline
   // get the film's light files ready while people read the first page
   let early = false; const fetchEarly = () => { if (early || asked) return; early = true; ['me.json', 'mesh.json', 'body.jpg', 'body-n.jpg', 'head.jpg', 'head-n.jpg'].forEach(f => fetch('all-in-one/me/small/' + f + '?v=2').then(r => r.blob()).catch(() => {})); };
