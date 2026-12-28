@@ -2,6 +2,7 @@
 // Local space: the subject sits around 0,0,0, the grass is at y = -2.4, the camera comes from +z.
 import * as THREE from 'three';
 import { plans } from './plans.js';
+import { picture } from './load.js?v=14';
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -171,7 +172,7 @@ export function ai({ screen, small }) {
   const pic = new THREE.Group(); pic.position.set(small ? -.85 : -1.75, .55, .3); pic.rotation.y = .2; group.add(pic); const uv = new Float32Array(n * 2), far = new Float32Array(n * 3), pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const u = (i % nx + .5) / nx, v = (Math.floor(i / nx) + .5) / ny, a = rnd() * 6.2832, b = Math.acos(rnd() * 2 - 1), q = 1.5 + rnd() * 1.3; uv.set([u, v], i * 2); pos.set([(u - .5) * pw, (v - .5) * ph, 0], i * 3); far.set([Math.sin(b) * Math.cos(a) * q, Math.cos(b) * q, Math.sin(b) * Math.sin(a) * q], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('auv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('far', new THREE.BufferAttribute(far, 3));
-  const map = new THREE.TextureLoader().load('media/el-ai.webp'); map.colorSpace = THREE.SRGBColorSpace; const U = { map: { value: map }, uT: { value: 0 }, uK: { value: 0 }, uN: { value: 0 }, uA: { value: 0 }, uH: { value: 900 } };
+  const map = picture('media/el-ai.webp'); const U = { map: { value: map }, uT: { value: 0 }, uK: { value: 0 }, uN: { value: 0 }, uA: { value: 0 }, uH: { value: 900 } };
   const dots = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
     vertexShader: `attribute vec2 auv;attribute vec3 far;uniform sampler2D map;uniform float uT,uK,uN,uH,uA;varying vec3 k;varying float o;void main(){float r=fract(sin(dot(auv,vec2(12.9,78.2)))*43758.5);float q=smoothstep(0.,1.,clamp(uK*1.7-(1.-auv.y)*.45-r*.25,0.,1.));float a=uT*.35+r*2.;vec3 w=far;w.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*w.xz;w.y+=sin(uT*1.3+r*20.)*.12;vec3 p=mix(w,position,q);k=mix(vec3(.12,.85,.45),texture2D(map,vec2((auv.x+uN)*.25,auv.y)).rgb,smoothstep(.45,1.,q));o=uA*mix(step(.45,r)*.75,1.,q);vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=mix(.022,${(ph / ny * 1.25).toFixed(4)},q)*uH/-m.z*1.25;gl_Position=projectionMatrix*m;}`,
     fragmentShader: 'varying vec3 k;varying float o;void main(){if(o<.01)discard;gl_FragColor=vec4(k,o);\n#include <colorspace_fragment>\n}' })); dots.frustumCulled = false; pic.add(dots);

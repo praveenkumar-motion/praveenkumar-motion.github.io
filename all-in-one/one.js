@@ -8,7 +8,7 @@ import { OutputPass } from '../lib/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from '../lib/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from '../lib/addons/environments/RoomEnvironment.js';
 import { makeBody, solve, BONES } from './body.js';
-import { makeJobs, mixPose, STAND, LEAP, FIT, COLORS, NAMES } from './jobs.js?v=4';
+import { makeJobs, mixPose, STAND, LEAP, FIT, COLORS, NAMES } from './jobs.js?v=5';
 import { makeMe } from './me.js?v=7';
 import { makeSound } from './sound.js';
 

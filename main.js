@@ -8,9 +8,11 @@ import { OutputPass } from './lib/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from './lib/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from './lib/addons/environments/RoomEnvironment.js';
 import { bake, stoneGeometry, stonePieces, stoneMaterial, moonMaterial, drawnMaterial, outlineMaterial } from './rock.js';
-import * as W3 from './worlds.js';
+import * as W3 from './worlds.js?v=14';
+import { picture, keepTrying, pending } from './load.js?v=14';
 import { projects, drawings, topics } from './projects.js';
 
+try { delete sessionStorage.tries; } catch (e) { /* no storage */ } // all the code arrived
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -149,7 +151,7 @@ function start() {
 
   /* screens and still pictures */
   const RATIO = Object.fromEntries(projects.map(p => [p.id, p.w / p.h])); RATIO.reel = 16 / 9;
-  const loader = new THREE.TextureLoader(), stills = {}, still = id => stills[id] ??= Object.assign(loader.load(`media/${id}.webp`), { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
+  const stills = {}, still = id => stills[id] ??= picture(`media/${id}.webp`, { anisotropy: 4 });
   const panelMat = (map, ratio, a) => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { t: { value: map }, a: { value: a }, r: { value: ratio }, o: { value: 0 } },
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 v;uniform sampler2D t;uniform float a,r,o;void main(){vec2 p=abs(v-.5)*vec2(r,1.)-vec2(r,1.)*.5+.035;float d=length(max(p,0.))-.035;float w=fwidth(d);vec2 u=v;if(!gl_FrontFacing)u.x=1.-u.x;
@@ -159,7 +161,7 @@ function start() {
   const screens = [];
   const screen = (id, h) => {
     const v = Object.assign(document.createElement('video'), { src: `media/${id}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none' }), tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(h * RATIO[id], h), panelMat(still(id), RATIO[id], 0)); m.userData = { id, v, at: -9, still: m.material.uniforms.t.value }; v.addEventListener('loadedmetadata', () => { v.currentTime = BEST[id] ?? 0; }); v.addEventListener('playing', () => { m.material.uniforms.t.value = tex; }); screens.push(m); return m;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(h * RATIO[id], h), panelMat(still(id), RATIO[id], 0)); m.userData = { id, v, at: -9, still: m.material.uniforms.t.value }; v.addEventListener('loadedmetadata', () => { v.currentTime = BEST[id] ?? 0; }); v.addEventListener('playing', () => { m.material.uniforms.t.value = tex; }); keepTrying(v, () => { m.material.uniforms.t.value = m.userData.still; }); screens.push(m); return m;
   };
 
   /* the four stones, each cut into pieces with something hidden inside */
@@ -347,11 +349,11 @@ function start() {
   addEventListener('click', e => { const o = pick(e); if (!o) return; const d = o.userData; if (d.toy) worlds.find(w => w.hit === o).poke(); else if (d.id === 'reel') work.showModal(); else d.id ? play(d.id) : go(d.i); });
 
   /* the All in one film: a second 3D stage on top of this one. It loads when you stop somewhere near, plays when you arrive and waits when you leave. */
-  const show = $('#allinone'), oneV = '?v=13'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
+  const show = $('#allinone'), oneV = '?v=14'; let one = null, asked = false, seenAt = 0, oneOn = false, cover = 0;
   const room = (W, H) => W < 760 ? 150 : W < H ? 140 : 84; // space for the timeline
   // get the film's light files ready while people read the first page
   let early = false; const fetchEarly = () => { if (early || asked) return; early = true; ['me.json', 'mesh.json', 'body.jpg', 'body-n.jpg', 'head.jpg', 'head-n.jpg'].forEach(f => fetch('all-in-one/me/small/' + f + '?v=2').then(r => r.blob()).catch(() => {})); };
-  if (!navigator.connection?.saveData) setTimeout(fetchEarly, 3500); $('.watch').addEventListener('pointerenter', fetchEarly);
+  if (!navigator.connection?.saveData) { const soon = () => pending ? setTimeout(soon, 500) : fetchEarly(); setTimeout(soon, 3000); } $('.watch').addEventListener('pointerenter', fetchEarly);
   $('.watch').addEventListener('click', () => { fetchEarly(); if (one) one.seek(0); }); // the button on the first page always shows it from the start
   const filmStop = (p, now) => {
     if (!asked && p > 10.5 && speed < .02) { asked = true; import('./all-in-one/body.js').then(b => b.prepare()).then(() => import('./all-in-one/one.js' + oneV)).then(m => { const o = m.allInOne(show, { auto: false, room }); return o ? o.ready.then(() => { one = o; }) : 0; }).catch(e => console.warn('film did not load', e)).then(() => show.classList.add('ready')); }

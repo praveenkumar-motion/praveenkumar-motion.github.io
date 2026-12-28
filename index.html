@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Internet dropped? Pictures, videos and code on the page try again by themselves.
+addEventListener('error', e => { const t = e.target, k = t.tagName; if (!k) return; const n = +(t.dataset.n || 0), later = (f, ms = Math.min(8000, 500 * 2 ** n)) => { t.dataset.n = n + 1; setTimeout(f, ms); };
+  if (k === 'IMG' && t.src) { const u = t.src; t.style.opacity = 0; t.onload = () => { t.style.opacity = ''; }; later(() => { t.removeAttribute('src'); t.src = u; }); }
+  else if (k === 'VIDEO' && t.getAttribute('src')) { const at = t.currentTime; later(() => { t.addEventListener('loadedmetadata', () => { if (at) t.currentTime = at; }, { once: true }); t.load(); if (t.closest('dialog[open]')) t.play().catch(() => {}); }); }
+  else if (k === 'SCRIPT' || k === 'LINK') { let c = 0; try { c = +sessionStorage.tries || 0; sessionStorage.tries = c + 1; } catch (x) { return; } if (c < 4) setTimeout(() => location.reload(), 600 * (c + 1)); } }, true);
+</script>
 <title>Praveen Kumar, motion graphics designer and digital marketer</title>
 <meta name="description" content="Portfolio of Praveen Kumar: motion graphics, launch films, explainers and social media growth.">
 <meta name="theme-color" content="#05080b">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="all-in-one/one.css?v=13">
+<link rel="stylesheet" href="all-in-one/one.css?v=14">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
 <body class="loading">
@@ -162,6 +169,6 @@
   <video controls playsinline></video>
   <div class="meta"><h2 id="playTitle"></h2><p></p></div>
 </dialog>
-<script type="module" src="main.js?v=13"></script>
+<script type="module" src="main.js?v=14"></script>
 </body>
 </html>

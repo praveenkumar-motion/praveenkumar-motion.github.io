@@ -1,6 +1,7 @@
 // The five jobs. Each has a pose, a tool that is held in the hands, and things that happen around it.
 // Everything is a plain function of time, so the film can be stopped, moved or scrubbed anywhere.
 import * as THREE from 'three';
+import { picture } from '../load.js?v=14';
 import { RoundedBoxGeometry } from '../lib/addons/geometries/RoundedBoxGeometry.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, out = t => 1 - Math.pow(1 - clamp(t), 4), spring = t => t <= 0 ? 0 : 1 - Math.exp(-6.5 * t) * Math.cos(12 * t);
@@ -55,7 +56,7 @@ function shooting() {
   lens.forEach(([r, h, z], i) => tool.add(mesh(cyl(r, r, h, n), i % 2 ? steel : dark, 0, 0, z, Math.PI / 2)));
   const glass = mesh(new THREE.SphereGeometry(.082, 32, 16, 0, 6.29, 0, .95), new THREE.MeshPhysicalMaterial({ color: '#170a2c', roughness: .04, metalness: .2, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, envMapIntensity: 2.4 }), 0, 0, .392, Math.PI / 2); tool.add(glass);
   const hood = new THREE.Group(); [[0, .098, .24, .012, 0], [0, -.098, .24, .012, 0], [.12, 0, .012, .2, 0], [-.12, 0, .012, .2, 0]].forEach(([x, y, w, h]) => hood.add(mesh(box(w, h, .09, .004), dark, x, y, 0))); const flap = mesh(box(.25, .006, .14, .003), dark, 0, .13, .1, -.42); hood.add(flap); hood.position.z = .48; tool.add(hood);
-  const screen = mesh(new THREE.PlaneGeometry(.13, .08), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('../media/moon.webp', x => { x.colorSpace = THREE.SRGBColorSpace; x.repeat.set(1, .35); x.offset.set(0, .4); }) }), .17, .1, .031, 0, 0, 0); tool.add(mesh(box(.15, .1, .02), dark, .17, .1, .018), screen, mesh(cyl(.008, .008, .1), steel, .11, .1, .02, 0, 0, Math.PI / 2));
+  const screen = mesh(new THREE.PlaneGeometry(.13, .08), new THREE.MeshBasicMaterial({ map: picture('../media/moon.webp', {}, x => { x.repeat.set(1, .35); x.offset.set(0, .4); }) }), .17, .1, .031, 0, 0, 0); tool.add(mesh(box(.15, .1, .02), dark, .17, .1, .018), screen, mesh(cyl(.008, .008, .1), steel, .11, .1, .02, 0, 0, Math.PI / 2));
   const grips = [mesh(cyl(.019, .019, .13), dark, -.05, -.16, .2), mesh(cyl(.019, .019, .13), dark, .1, -.13, .27)]; tool.add(...grips, mesh(cyl(.009, .009, .2), steel, .02, -.1, .23, 0, 0, Math.PI / 2));
   const rec = mesh(new THREE.SphereGeometry(.014, 16, 12), light('#ff2238', 4), .06, .115, .14); tool.add(rec);
   // light from the lens, picture frame marks
@@ -79,7 +80,7 @@ function editing() {
   const shape = new THREE.Shape(); [[-.085, -.05], [.085, -.05], [.085, .045], [0, .13], [-.085, .045]].forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y)); shape.closePath();
   const head = new THREE.ExtrudeGeometry(shape, { depth: .05, bevelSize: .012, bevelThickness: .012, bevelSegments: 4 }); head.translate(0, .3, -.025);
   tool.add(mesh(head, blue), mesh(cyl(.021, .024, .27), dark, 0, .115, 0), mesh(new THREE.SphereGeometry(.034, 24, 16), blue, 0, -.03, 0), ...[0, 1, 2, 3].map(i => mesh(cyl(.0265, .0265, .012), mat('#8ea2ff', .3, .8), 0, .04 + i * .05, 0)), mesh(box(.02, 1.2, .02, .008), white, 0, 1.0, 0), mesh(new THREE.ConeGeometry(.0135, .07, 4), white, 0, 1.63, 0, 0, Math.PI / 4));
-  const loader = new THREE.TextureLoader(), files = ['darkside', 'elon', 'robots', 'cuts', 'fizz', 'river-ai'], maps = files.map(f => loader.load(`../media/${f}.webp`, x => { x.colorSpace = THREE.SRGBColorSpace; })), props = new THREE.Group(), CW = .5, CH = .285;
+  const files = ['darkside', 'elon', 'robots', 'cuts', 'fizz', 'river-ai'], maps = files.map(f => picture(`../media/${f}.webp`)), props = new THREE.Group(), CW = .5, CH = .285;
   const clip = (i, w = CW) => { const g = new THREE.Group(), c = ['#7b93ff', '#ff6b8a', '#ffd84a', '#2fe0c0', '#c48bff', '#ff9a4d'][i % 6]; g.add(mesh(box(w, CH + .07, .035, .014), mat(c, .4, .1, .3)), mesh(new THREE.PlaneGeometry(w - .03, CH - .02), new THREE.MeshBasicMaterial({ map: maps[i % 6], color: '#e6e6e6' }), 0, -.02, .0195)); return g; };
   const A = new THREE.Group(), B = new THREE.Group(), back = [new THREE.Group(), new THREE.Group()]; props.add(A, B, ...back); for (let i = 0; i < 3; i++) { const a = clip(i), b = clip(i + 3); a.position.x = -.27 - i * .53; b.position.x = .27 + i * .53; A.add(a); B.add(b); }
   back.forEach((g, r) => { for (let i = 0; i < 8; i++) { const c = clip(i * 2 + r * 3 + 1, .5); c.position.x = (i - 3.5) * .53; g.add(c); } });
