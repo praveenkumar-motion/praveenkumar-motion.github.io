@@ -1,4 +1,4 @@
-import { videos, rows, filters, jobs, tools, needs } from './data.js?v=2';
+import { videos, rows, filters, jobs, tools, needs } from './data.js?v=4';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, by = Object.fromEntries(videos.map(v => [v.id, v]));
 const MAIL = 'pkdigitalmarketingofficial@gmail.com';
@@ -91,4 +91,4 @@ requestAnimationFrame(tick);
 
 /* the live 3D character takes the place of the picture on bigger screens: he looks at your mouse */
 const small = innerWidth < 900 || calm || navigator.connection?.saveData;
-if (!small) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(async () => { try { const { live } = await import('./hero3d/live.js?v=2'); three = await live($('.stage canvas'), $('.stage')); } catch (e) { console.warn('3D character not started, the picture stays', e); } }));
+if (!small) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(async () => { try { const { live } = await import('./hero3d/live.js?v=4'); three = await live($('.stage canvas'), $('.stage')); } catch (e) { console.warn('3D character not started, the picture stays', e); } }));

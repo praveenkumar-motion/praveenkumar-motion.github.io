@@ -161,7 +161,7 @@ h1{font-size:min(8.1vw,20svh,146px);margin:.14em 0 .2em}
 fieldset{border:0;margin:clamp(30px,3.5vw,56px) 0 26px}legend{font-size:clamp(20px,1.7vw,25px);font-weight:600;margin-bottom:14px}
 .needs{display:flex;flex-wrap:wrap;gap:10px}.needs label{position:relative;cursor:pointer}.needs input{position:absolute;opacity:0;inset:0}.needs span{display:block;border:2px solid var(--ink);border-radius:99px;padding:9px 20px;font-weight:500;transition:.2s}.needs input:checked+span{background:var(--ink);color:var(--script)}.needs input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 .direct{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:28px;font-weight:600;font-size:clamp(18px,1.6vw,23px)}.direct a{text-underline-offset:5px;text-decoration-thickness:2px;overflow-wrap:anywhere}
-.bye{align-self:end;justify-self:end;width:min(118%,640px);max-width:none;height:auto;margin-right:-4%}
+.bye{align-self:end;justify-self:end;width:min(108%,580px);max-width:none;height:auto}
 footer{background:var(--ink);color:var(--white);max-width:none;display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;padding-block:24px;font-size:16px}
 
 /* video player */
@@ -186,7 +186,7 @@ dialog{margin:auto;border:0;color:var(--white);background:var(--ink);width:100vw
   .beat p.all{width:auto;font-size:min(20vw,15svh)}.all .nb{white-space:normal}.says{height:560vh}
   .split,.doors,.contact>.wrap:first-child{grid-template-columns:minmax(0,1fr)}
   .tabs button{font-size:clamp(38px,8vw,64px)}.card{min-height:0;grid-template-rows:auto auto;border-radius:28px}.pic{position:relative;height:min(100vw,560px)}.pic img{height:var(--hm,96%)}.pic img.extra{width:36%!important}
-  .horn{width:15vw;top:-1%}.h1{display:none}.h2{width:8vw;right:4%;bottom:3%}.bye{width:min(92%,520px);justify-self:center;margin:0}.contact .say{padding-bottom:0}
+  .horn{width:15vw;top:-1%}.h1{display:none}.h2{width:8vw;right:4%;bottom:3%}.bye{width:min(88%,460px);justify-self:center;margin:0}.contact .say{padding-bottom:0}
 }
 @media(max-width:600px){
   body{font-size:17px}.brand span{font-size:17px}.acts .btn{display:none}
